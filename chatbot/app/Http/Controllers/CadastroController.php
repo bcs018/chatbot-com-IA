@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UsuarioRequest;
+use App\Models\CadastroPendente;
 use App\Models\Plano;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class CadastroController extends Controller
 {
@@ -51,7 +53,29 @@ class CadastroController extends Controller
     {
         $request->session()->put('cadastro.dados', $request->all());
 
-        dd(session('cadastro.plano_id'));
+        $planoGratuito = Plano::where('nome', 'Gratuito')->where('id', session('cadastro.plano_id'))->first();
+
+        if (!$planoGratuito)
+        {
+            $cadastroPendente = new CadastroPendente();
+            $cadastroPendente->plano_id     = session('cadastro.plano_id');
+            $cadastroPendente->nome_empresa = session('cadastro.dados.empresa');
+            $cadastroPendente->nome         = session('cadastro.dados.name');
+            $cadastroPendente->email        = session('cadastro.dados.email');
+            $cadastroPendente->celular      = session('cadastro.dados.celular');
+            $cadastroPendente->senha        = Hash::make(session('cadastro.dados.celular'));
+            $cadastroPendente->save();
+
+            // Criar uma cobrança Asaas
+        }
+
+        // Plano Free, liberar acesso
+
+
+
+
+
+        dd(session('cadastro'));
     }
 
     /**

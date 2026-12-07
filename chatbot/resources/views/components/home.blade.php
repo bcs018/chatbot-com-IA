@@ -27,7 +27,7 @@
                     <li class="nav-item"><a class="nav-link" href="#">Preço</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{route('login')}}">Login</a></li>
                     <li class="nav-item">
-                        <a class="btn btn-main ms-lg-3 mt-2 mt-lg-0" href="{{route('cadastrese')}}">Começar</a>
+                        <a class="btn btn-main ms-lg-3 mt-2 mt-lg-0" href="{{route('cadastro.planos')}}">Começar</a>
                     </li>
                 </ul>
             </div>
