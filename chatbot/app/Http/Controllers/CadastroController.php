@@ -8,6 +8,8 @@ use App\Models\Plano;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Services\AsaasService;
+use Carbon\Carbon;
 
 class CadastroController extends Controller
 {
@@ -53,9 +55,9 @@ class CadastroController extends Controller
     {
         $request->session()->put('cadastro.dados', $request->all());
 
-        $planoGratuito = Plano::where('nome', 'Gratuito')->where('id', session('cadastro.plano_id'))->first();
+        $plano = Plano::where('id', session('cadastro.plano_id'))->first();
 
-        if (!$planoGratuito)
+        if ($plano->preco > 0)
         {
             $cadastroPendente = new CadastroPendente();
             $cadastroPendente->plano_id     = session('cadastro.plano_id');
@@ -64,9 +66,43 @@ class CadastroController extends Controller
             $cadastroPendente->email        = session('cadastro.dados.email');
             $cadastroPendente->celular      = session('cadastro.dados.celular');
             $cadastroPendente->senha        = Hash::make(session('cadastro.dados.celular'));
+            $cadastroPendente->status       = ' ';
+            $cadastroPendente->expira_em    = now()->addDay();
             $cadastroPendente->save();
 
             // Criar uma cobrança Asaas
+            $asaas = new AsaasService();
+            $clientAsaasId = $asaas->criarCliente([
+                "name" => session('cadastro.dados.name'),
+                "cpf"  => '38606845825',
+            ]);
+
+            $cobrancaAsaasId = $asaas->criarCobranca([
+                "customer"    => $clientAsaasId['id'],
+                "billingType" => "CREDIT_CARD",
+                "nextDueDate" => date('Y-m-d'),
+                "value"       => $plano->preco,
+                "cycle"       => "MONTHLY",
+                "description" => $plano->nome,
+                "creditCard"  => [
+                    "holderName"  => "Marcelo Henrique Almeida",
+                    "number"      => "5162306219378829",
+                    "expiryMonth" => "05",
+                    "expiryYear"  => "2030",
+                    "ccv"         => "318"
+                ],
+                "creditCardHolderInfo" => [
+                    "name"          => "Marcelo Henrique Almeida",
+                    "email"         => "marcelo.almeida@gmail.com",
+                    "cpfCnpj"       => "24971563792",
+                    "postalCode"    => "89223005",
+                    "addressNumber" => "277",
+                    "phone"         => "4738010919",
+                ],
+                "remoteIp" => $request->ip()
+            ]);
+
+            dd($cobrancaAsaasId);
         }
 
         // Plano Free, liberar acesso
