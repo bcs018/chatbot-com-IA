@@ -15,7 +15,7 @@ class AsaasService
 
     public function criarCobranca(array $dados): array
     {
-        return $this->requisicao()->post('/subscriptions', $dados)->throw()->json();
+        return $this->requisicao()->post('/checkouts', $dados)->throw()->json();
     }
 
     private function requisicao(): PendingRequest

@@ -65,42 +65,77 @@ class CadastroController extends Controller
             $cadastroPendente->nome         = session('cadastro.dados.name');
             $cadastroPendente->email        = session('cadastro.dados.email');
             $cadastroPendente->celular      = session('cadastro.dados.celular');
-            $cadastroPendente->senha        = Hash::make(session('cadastro.dados.celular'));
+            $cadastroPendente->senha        = Hash::make(session('cadastro.dados.password'));
             $cadastroPendente->status       = ' ';
             $cadastroPendente->expira_em    = now()->addDay();
             $cadastroPendente->save();
 
             // Criar uma cobrança Asaas
             $asaas = new AsaasService();
-            $clientAsaasId = $asaas->criarCliente([
-                "name" => session('cadastro.dados.name'),
-                "cpf"  => '38606845825',
-            ]);
+            // $clientAsaasId = $asaas->criarCliente([
+            //     "name" => session('cadastro.dados.name'),
+            //     "cpfCnpj"  => '38606845825',
+            //     "email" => session('cadastro.dados.email'),
+            //     "phone" => session('cadastro.dados.celular')
+            // ]);
 
             $cobrancaAsaasId = $asaas->criarCobranca([
-                "customer"    => $clientAsaasId['id'],
-                "billingType" => "CREDIT_CARD",
-                "nextDueDate" => date('Y-m-d'),
-                "value"       => $plano->preco,
-                "cycle"       => "MONTHLY",
-                "description" => $plano->nome,
-                "creditCard"  => [
-                    "holderName"  => "Marcelo Henrique Almeida",
-                    "number"      => "5162306219378829",
-                    "expiryMonth" => "05",
-                    "expiryYear"  => "2030",
-                    "ccv"         => "318"
+                // "customer" => $clientAsaasId['id'],
+                "billingTypes" => ["CREDIT_CARD"],
+                "chargeTypes" => ["RECURRENT"],
+                "minutesToExpire" => 30,
+                "callback" => [
+                    "cancelUrl" => "http://127.0.0.1:8000",
+                    "expiredUrl" => "http://127.0.0.1:8000",
+                    "successUrl" => "http://127.0.0.1:8000"
                 ],
-                "creditCardHolderInfo" => [
-                    "name"          => "Marcelo Henrique Almeida",
-                    "email"         => "marcelo.almeida@gmail.com",
-                    "cpfCnpj"       => "24971563792",
-                    "postalCode"    => "89223005",
-                    "addressNumber" => "277",
-                    "phone"         => "4738010919",
+                // "customerData" => [
+                //     "name" => session('cadastro.dados.name'),
+                //     "email" => session('cadastro.dados.email'),
+                //     "phone" =>session('cadastro.dados.celular'),
+                //     "cpfCnpj" => '38606845825'
+                // ],
+                "items"=> [
+                    [
+                    "name"=> $plano->nome,
+                    "description"=> $plano->nome,
+                    "quantity"=> 1,
+                    "value"=> $plano->preco
+                    ]
                 ],
-                "remoteIp" => $request->ip()
+                "subscription"=> [
+                    "cycle"=> "MONTHLY",
+                    "nextDueDate"=> date('Y-m-d'),
+                    // "endDate"=> "2027-12-31 15:02:38"
+                ]
             ]);
+
+            return redirect()->away($cobrancaAsaasId['link']);
+
+            // $cobrancaAsaasId = $asaas->criarCobranca([
+            //     "customer"    => $clientAsaasId['id'],
+            //     "billingType" => "CREDIT_CARD",
+            //     "nextDueDate" => date('Y-m-d'),
+            //     "value"       => $plano->preco,
+            //     "cycle"       => "MONTHLY",
+            //     "description" => $plano->nome,
+            //     "creditCard"  => [
+            //         "holderName"  => "Marcelo Henrique Almeida",
+            //         "number"      => "5162306219378829",
+            //         "expiryMonth" => "05",
+            //         "expiryYear"  => "2030",
+            //         "ccv"         => "318"
+            //     ],
+            //     "creditCardHolderInfo" => [
+            //         "name"          => "Marcelo Henrique Almeida",
+            //         "email"         => "marcelo.almeida@gmail.com",
+            //         "cpfCnpj"       => "24971563792",
+            //         "postalCode"    => "89223005",
+            //         "addressNumber" => "277",
+            //         "phone"         => "4738010919",
+            //     ],
+            //     "remoteIp" => $request->ip()
+            // ]);
 
             dd($cobrancaAsaasId);
         }
