@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
     <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg navbar-dark">
@@ -34,7 +34,9 @@
         </div>
     </nav>
 
-    {{$slot}}
+    <main class="flex-grow-1 d-flex flex-column">
+        {{$slot}}
+    </main>
 
     <!-- FOOTER -->
     <footer>

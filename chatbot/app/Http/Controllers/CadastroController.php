@@ -59,6 +59,11 @@ class CadastroController extends Controller
 
         if ($plano->preco > 0)
         {
+            /**
+             * Vamos incluir direto na tabela users/empresa, pois 
+             * é melhor para enviar o id do user no asaas, e fazer 
+             * o fluxo posterior
+             */
             $cadastroPendente = new CadastroPendente();
             $cadastroPendente->plano_id     = session('cadastro.plano_id');
             $cadastroPendente->nome_empresa = session('cadastro.dados.empresa');
@@ -79,63 +84,53 @@ class CadastroController extends Controller
             //     "phone" => session('cadastro.dados.celular')
             // ]);
 
+            // dd([
+            //     "billingTypes" => ["CREDIT_CARD"],
+            //     "chargeTypes"  => ["RECURRENT"],
+            //     "minutesToExpire" => 30,
+            //     "callback" => [
+            //         "cancelUrl"  => config('app.url')."cadastro/cancelado",
+            //         "expiredUrl" => config('app.url')."cadastro/expirado",
+            //         "successUrl" => config('app.url')."cadastro/sucesso"
+            //     ],
+            //     "items"=> [
+            //         [
+            //             "name"       => $plano->nome,
+            //             "description"=> "Plano " . $plano->nome . " R$" . $plano->preco . " por mês.",
+            //             "quantity"   => 1,
+            //             "value"      => $plano->preco
+            //         ]
+            //     ],
+            //     "subscription"=> [
+            //         "cycle"      => "MONTHLY",
+            //         "nextDueDate"=> date('Y-m-d'),
+            //     ]
+            // ]);
+
             $cobrancaAsaasId = $asaas->criarCobranca([
-                // "customer" => $clientAsaasId['id'],
                 "billingTypes" => ["CREDIT_CARD"],
-                "chargeTypes" => ["RECURRENT"],
+                "chargeTypes"  => ["RECURRENT"],
                 "minutesToExpire" => 30,
                 "callback" => [
-                    "cancelUrl" => "http://127.0.0.1:8000",
-                    "expiredUrl" => "http://127.0.0.1:8000",
-                    "successUrl" => "http://127.0.0.1:8000"
+                    "cancelUrl"  => config('app.url')."cadastro/cancelado",
+                    "expiredUrl" => config('app.url')."cadastro/expirado",
+                    "successUrl" => config('app.url')."cadastro/sucesso"
                 ],
-                // "customerData" => [
-                //     "name" => session('cadastro.dados.name'),
-                //     "email" => session('cadastro.dados.email'),
-                //     "phone" =>session('cadastro.dados.celular'),
-                //     "cpfCnpj" => '38606845825'
-                // ],
                 "items"=> [
                     [
-                    "name"=> $plano->nome,
-                    "description"=> $plano->nome,
-                    "quantity"=> 1,
-                    "value"=> $plano->preco
+                        "name"       => $plano->nome,
+                        "description"=> "Plano " . $plano->nome . " R$" . $plano->preco . " por mês.",
+                        "quantity"   => 1,
+                        "value"      => $plano->preco
                     ]
                 ],
                 "subscription"=> [
-                    "cycle"=> "MONTHLY",
+                    "cycle"      => "MONTHLY",
                     "nextDueDate"=> date('Y-m-d'),
-                    // "endDate"=> "2027-12-31 15:02:38"
                 ]
             ]);
 
             return redirect()->away($cobrancaAsaasId['link']);
-
-            // $cobrancaAsaasId = $asaas->criarCobranca([
-            //     "customer"    => $clientAsaasId['id'],
-            //     "billingType" => "CREDIT_CARD",
-            //     "nextDueDate" => date('Y-m-d'),
-            //     "value"       => $plano->preco,
-            //     "cycle"       => "MONTHLY",
-            //     "description" => $plano->nome,
-            //     "creditCard"  => [
-            //         "holderName"  => "Marcelo Henrique Almeida",
-            //         "number"      => "5162306219378829",
-            //         "expiryMonth" => "05",
-            //         "expiryYear"  => "2030",
-            //         "ccv"         => "318"
-            //     ],
-            //     "creditCardHolderInfo" => [
-            //         "name"          => "Marcelo Henrique Almeida",
-            //         "email"         => "marcelo.almeida@gmail.com",
-            //         "cpfCnpj"       => "24971563792",
-            //         "postalCode"    => "89223005",
-            //         "addressNumber" => "277",
-            //         "phone"         => "4738010919",
-            //     ],
-            //     "remoteIp" => $request->ip()
-            // ]);
 
             dd($cobrancaAsaasId);
         }
@@ -147,6 +142,21 @@ class CadastroController extends Controller
 
 
         dd(session('cadastro'));
+    }
+
+    public function sucesso ()
+    {
+        return view('cadastro.sucesso');
+    }
+
+    public function expirado ()
+    {
+        return view('cadastro.expirado');
+    }
+
+    public function cancelado ()
+    {
+        return view('cadastro.cancelado');
     }
 
     /**
